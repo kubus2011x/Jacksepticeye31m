@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jacksepticeye 31M Celebration</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        font-family: 'Press Start 2P', monospace;
+        overflow-x: hidden;
+        scroll-behavior: smooth;
+    }
+
+    #landing {
+        height: 100vh;
+        background: linear-gradient(to bottom, #000 0%, #111 80%, #00ff00 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .character-cake {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    #sam {
+        width: 200px;
+        max-width: 80%;
+        z-index: 2;
+        transform: translateY(-50px);
+        margin-right: 20px;
+    }
+
+    #cake {
+        width: 150px;
+        max-width: 50%;
+        z-index: 2;
+        transform: translateY(-50px);
+        display: none;
+    }
+
+    canvas#confetti {
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: 1;
+    }
+
+    button {
+        margin: 10px;
+        padding: 1rem 2rem;
+        font-size: 1rem;
+        cursor: pointer;
+        z-index: 3;
+        position: relative;
+    }
+
+    #gameArea {
+        text-align: center;
+        color: #00ff00;
+        font-size: 1.2rem;
+        user-select: none;
+        margin-top: 10px;
+        display: none;
+    }
+
+    #message {
+        min-height: 100vh;
+        background-color: #00ff00;
+        color: #000;
+        text-align: center;
+        padding: 5rem 2rem;
+    }
+
+    #messageText {
+        font-size: 1.2rem;
+        margin-top: 2rem;
+    }
+
+    @keyframes bounce {
+        0%,100% { transform: translateY(-50px); }
+        50% { transform: translateY(-80px); }
+    }
+
+    .bounce {
+        animation: bounce 0.8s ease infinite;
+    }
+
+    /* Embedded videos container */
+    #videoEmbeds {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 20px;
+        margin-top: 2rem;
+    }
+
+    #videoEmbeds iframe {
+        width: 300px;
+        height: 169px; /* 16:9 aspect ratio */
+        border: none;
+    }
+</style>
+</head>
+<body>
+<section id="landing">
+    <canvas id="confetti"></canvas>
+
+    <div class="character-cake">
+        <img src="/images/sam.png" id="sam" alt="Sam Mascot">
+        <img src="/images/cake.png" id="cake" alt="Cake">
+    </div>
+
+    <button id="playAudio">Play Outro Music</button>
+    <button id="startKeyGame">SPEED IS KEY!</button>
+
+    <div id="gameArea">
+        <p>Click the Left Mouse Button as fast as you can to unlock the cake!</p>
+        <p id="pressesLeft">10 clicks to go!</p>
+    </div>
+
+    <audio id="outroMusic" loop>
+        <source src="/audio/outro.mp3" type="audio/mpeg">
+    </audio>
+</section>
+
+<section id="message">
+    <h1>TOP OF THE MORNING TO YA LADDIE!</h1>
+    <p id="messageText">On the special occasion of you hitting 31M subscribers, we have a cake! But you need to find a key first. You know what you've always said.</p>
+
+    <h3>Jack's TOP OF THE MORNING SPECIALS!:</h3>
+    <div id="videoEmbeds">
+        <iframe src="https://www.youtube.com/embed/3Zn43HV12H8" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/XhqsltLnzBM" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/qd0Szm4jvOU" allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/BJPc49z57bU" allowfullscreen></iframe>
+    </div>
+    <h1>Buy Jack's Top of The Morning Coffee!</h1>
+</section>
+
+<script>
+    // Confetti
+    const canvas = document.getElementById('confetti');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const ctx = canvas.getContext('2d');
+    const confetti = [];
+    const colors = ['#00ff00','#fff','#0f0','#ff0'];
+
+    function random(min,max){return Math.random()*(max-min)+min;}
+    function Confetto(){
+        this.x=random(0,canvas.width);
+        this.y=random(-20,0);
+        this.radius=random(5,10);
+        this.color=colors[Math.floor(random(0,colors.length))];
+        this.speed=random(2,5);
+        this.angle=random(0,2*Math.PI);
+    }
+    Confetto.prototype.update=function(){
+        this.y+=this.speed;
+        this.x+=Math.sin(this.angle);
+        this.angle+=0.05;
+        if(this.y>canvas.height) this.y=random(-20,0);
+    }
+    Confetto.prototype.draw=function(){
+        ctx.beginPath();
+        ctx.arc(this.x,this.y,this.radius,0,2*Math.PI);
+        ctx.fillStyle=this.color;
+        ctx.fill();
+    }
+    for(let i=0;i<150;i++) confetti.push(new Confetto());
+    function animate(){ctx.clearRect(0,0,canvas.width,canvas.height); confetti.forEach(c=>{c.update();c.draw();}); requestAnimationFrame(animate);}
+    animate();
+    window.addEventListener('resize', ()=>{canvas.width = window.innerWidth; canvas.height = window.innerHeight;});
+
+    // Audio and Mini-Game
+    const playBtn = document.getElementById('playAudio');
+    const startGameBtn = document.getElementById('startKeyGame');
+    const audio = document.getElementById('outroMusic');
+    const cake = document.getElementById('cake');
+    const sam = document.getElementById('sam');
+    const messageText = document.getElementById('messageText');
+    const pressesLeft = document.getElementById('pressesLeft');
+    const gameArea = document.getElementById('gameArea');
+
+    playBtn.addEventListener('click', () => {
+        audio.play();
+        playBtn.style.display = 'none';
+    });
+
+    startGameBtn.addEventListener('click', () => {
+        startGameBtn.style.display = 'none';
+        gameArea.style.display = 'block';
+        let count = 0;
+        const total = 10;
+
+        function clickHandler(e) {
+            if(e.button === 0) {
+                count++;
+                pressesLeft.textContent = `${total - count} clicks to go!`;
+                if(count >= total){
+                    document.removeEventListener('mousedown', clickHandler);
+                    cake.style.display = 'block';
+                    sam.classList.add('bounce');
+                    cake.classList.add('bounce');
+                    messageText.textContent = "Congratulations!!! Sam now has a slice of cake!";
+                    gameArea.style.display = 'none';
+                }
+            }
+        }
+
+        document.addEventListener('mousedown', clickHandler);
+    });
+</script>
+</body>
+</html>
